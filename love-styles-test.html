@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>愛の6類型 · 恋爱风格测试</title>
+<meta name="description" content="基于 John Alan Lee 的爱的色彩轮理论与 Hendrick & Hendrick 的爱情态度量表(LAS)简版,测出你在六种恋爱态度上的剖面。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f6f0eb;
+    --surface: #ebe0d9;
+    --surface-2: #f1e9e3;
+    --ink: #2c2325;
+    --muted: #6a5d5e;
+    --accent: #9a3c4c;
+    --accent-ink: #ffffff;
+    --line: rgba(44, 35, 37, 0.12);
+    --serif: "Noto Serif SC", "Songti SC", serif;
+    --sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: var(--sans);
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.7;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: var(--accent); }
+
+  .topbar {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 50;
+    background: rgba(246, 240, 235, 0.9);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--line);
+  }
+  .topbar-inner {
+    max-width: 720px; margin: 0 auto; padding: 14px 24px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .wordmark { font-family: var(--serif); font-weight: 700; font-size: 15px; letter-spacing: .04em; }
+  .counter { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .progress {
+    position: fixed; top: 0; left: 0; height: 3px; width: 0%;
+    background: var(--accent); z-index: 60;
+    transition: width .4s cubic-bezier(.2,.7,.2,1);
+  }
+
+  .wrap { max-width: 720px; margin: 0 auto; padding: 0 24px; }
+
+  .hero {
+    min-height: 100vh; display: flex; align-items: center;
+    padding: 96px 0 64px;
+  }
+  .hero .eyebrow {
+    display: inline-block; font-size: 12px; letter-spacing: .22em;
+    color: var(--accent); text-transform: uppercase; margin-bottom: 22px;
+    font-weight: 600;
+  }
+  .hero h1 {
+    font-family: var(--serif); font-weight: 700;
+    font-size: clamp(36px, 6vw, 56px); line-height: 1.18;
+    letter-spacing: .01em; margin-bottom: 20px;
+  }
+  .hero .lede { font-size: 17px; color: var(--muted); max-width: 34em; margin-bottom: 14px; }
+  .hero .fact { font-size: 14px; color: var(--muted); margin-bottom: 40px; }
+  .hero .fact b { color: var(--ink); font-weight: 600; }
+
+  .btn {
+    display: inline-flex; align-items: center; gap: 10px;
+    font-family: var(--sans); font-size: 16px; font-weight: 600;
+    color: var(--accent-ink); background: var(--accent);
+    border: none; border-radius: 999px; padding: 15px 32px;
+    cursor: pointer; text-decoration: none;
+    transition: transform .18s ease, box-shadow .18s ease, background .18s ease;
+    box-shadow: 0 1px 2px rgba(44,35,37,.12);
+  }
+  .btn:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(154,60,76,.25); }
+  .btn:active { transform: translateY(0) scale(.98); }
+  .btn .arrow { transition: transform .18s ease; }
+  .btn:hover .arrow { transform: translateX(3px); }
+
+  .hero-entrance { animation: enter .8s cubic-bezier(.2,.7,.2,1) both; }
+  .hero-entrance:nth-child(2) { animation-delay: .08s; }
+  .hero-entrance:nth-child(3) { animation-delay: .16s; }
+  .hero-entrance:nth-child(4) { animation-delay: .24s; }
+  .hero-entrance:nth-child(5) { animation-delay: .32s; }
+  @keyframes enter {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: none; }
+  }
+
+  .section { padding: 72px 0; }
+  .section-head { margin-bottom: 32px; }
+  .section-head .kicker { font-size: 12px; letter-spacing: .22em; color: var(--accent); font-weight: 600; text-transform: uppercase; }
+  .section-head h2 { font-family: var(--serif); font-weight: 700; font-size: 30px; line-height: 1.25; margin-top: 8px; }
+  .section-head p { color: var(--muted); font-size: 15px; margin-top: 10px; max-width: 40em; }
+
+  .scale-legend { display: flex; justify-content: space-between; font-size: 13px; color: var(--muted); margin-bottom: 20px; }
+  .scale-legend span b { color: var(--ink); font-weight: 600; }
+
+  .card {
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 24px;
+    margin-bottom: 16px;
+  }
+  .q-top { display: flex; align-items: baseline; gap: 12px; margin-bottom: 16px; }
+  .q-num { font-family: var(--serif); font-weight: 700; color: var(--accent); font-size: 15px; flex-shrink: 0; }
+  .q-text { font-size: 16px; font-weight: 500; }
+
+  .scale { display: flex; gap: 8px; }
+  .scale label {
+    flex: 1; text-align: center; cursor: pointer;
+    background: var(--bg); border: 1px solid var(--line);
+    border-radius: 10px; padding: 10px 4px;
+    font-size: 14px; color: var(--muted); font-variant-numeric: tabular-nums;
+    transition: transform .15s ease, background .15s ease, color .15s ease, border-color .15s ease;
+  }
+  .scale input { position: absolute; opacity: 0; pointer-events: none; }
+  .scale label:hover { border-color: var(--accent); color: var(--ink); transform: translateY(-1px); }
+  .scale label:has(input:checked) {
+    background: var(--accent); border-color: var(--accent);
+    color: var(--accent-ink); font-weight: 600;
+  }
+  .scale label:active { transform: scale(.97); }
+
+  .submit-row { margin-top: 8px; text-align: center; }
+  .submit-row .btn { width: 100%; justify-content: center; }
+  .err { color: #a33; font-size: 14px; margin-top: 14px; text-align: center; }
+
+  #result { display: none; }
+  .result-panel {
+    background: var(--surface-2); border: 1px solid var(--line);
+    border-radius: 20px; padding: 40px 32px; margin-bottom: 24px;
+  }
+  .result-panel .kicker { font-size: 12px; letter-spacing: .22em; color: var(--accent); font-weight: 600; text-transform: uppercase; }
+  .result-type {
+    font-family: var(--serif); font-weight: 700; font-size: clamp(28px, 5vw, 38px);
+    line-height: 1.25; margin-top: 10px;
+  }
+  .hl {
+    background: linear-gradient(0deg, rgba(154,60,76,.18) 0%, rgba(154,60,76,.18) 55%, transparent 55%);
+    padding: 0 4px;
+  }
+  .result-desc { margin-top: 18px; color: var(--ink); font-size: 15px; }
+  .result-desc .tag {
+    display: inline-block; font-size: 12px; font-weight: 600;
+    color: var(--accent); border: 1px solid var(--accent);
+    border-radius: 999px; padding: 1px 10px; margin-right: 8px;
+    vertical-align: 2px;
+  }
+  .advice {
+    margin-top: 16px; padding: 16px 18px; background: var(--bg);
+    border: 1px solid var(--line); border-radius: 12px;
+    font-size: 14px; color: var(--muted);
+  }
+  .advice b { color: var(--ink); font-weight: 600; }
+
+  .chart-head { font-size: 12px; letter-spacing: .18em; color: var(--muted); text-transform: uppercase; margin: 8px 0 6px; }
+  .chart-sub { font-size: 13px; color: var(--muted); margin-bottom: 18px; }
+  .group-label { font-size: 12px; letter-spacing: .14em; color: var(--muted); text-transform: uppercase; margin: 20px 0 12px; }
+  .type-bar { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+  .type-name { width: 150px; font-size: 13px; color: var(--muted); flex-shrink: 0; }
+  .type-name b { color: var(--ink); font-weight: 600; }
+  .type-name .combo { display: block; font-size: 11px; color: var(--muted); }
+  .bar-track { flex: 1; height: 14px; background: var(--surface); border-radius: 7px; overflow: hidden; }
+  .bar-fill { height: 100%; width: 0%; background: var(--accent); border-radius: 7px; transition: width 1s cubic-bezier(.2,.7,.2,1); }
+  .bar-fill.dim { background: rgba(154,60,76,.28); }
+  .bar-score { width: 44px; text-align: right; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; flex-shrink: 0; }
+
+  .note { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 18px 20px; margin-top: 24px; }
+  .note h3 { font-family: var(--serif); font-weight: 600; font-size: 17px; margin-bottom: 8px; }
+  .note p { font-size: 14px; color: var(--muted); }
+  .note p + p { margin-top: 8px; }
+
+  .footer { border-top: 1px solid var(--line); padding: 40px 0 64px; }
+  .footer p { color: var(--muted); font-size: 13px; }
+  .footer a { text-decoration: none; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hero-entrance { animation: none; }
+    .bar-fill { transition: none; }
+  }
+</style>
+</head>
+<body>
+<div class="progress" id="progress"></div>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <span class="wordmark">愛の6類型</span>
+    <span class="counter" id="counter">0 / 24</span>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="wrap">
+      <span class="eyebrow hero-entrance">リーの愛の6類型</span>
+      <h1 class="hero-entrance">你的爱,<br>是哪种样子?</h1>
+      <p class="lede hero-entrance">基于 John Alan Lee 的爱的色彩轮理论,采用爱情态度量表(LAS)简版,测量你在六种恋爱态度上的剖面。</p>
+      <p class="fact hero-entrance"><b>6</b> 种恋爱态度 · <b>24</b> 道题 · 约 <b>5</b> 分钟</p>
+      <div class="hero-entrance">
+        <a class="btn" href="#quiz">开始测试 <span class="arrow">→</span></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="quiz">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="kicker">Love Attitudes Scale · 简版</div>
+        <h2>按真实感受作答</h2>
+        <p>每道题从 1(完全不同意)到 5(完全同意)评分。没有对错,只关乎你爱的方式。</p>
+      </div>
+      <div class="scale-legend">
+        <span><b>1</b> 完全不同意</span>
+        <span><b>5</b> 完全同意</span>
+      </div>
+      <div id="questions"></div>
+      <div class="submit-row">
+        <button class="btn" id="submitBtn">查看我的恋爱风格</button>
+      </div>
+      <div class="err" id="err"></div>
+    </div>
+  </section>
+
+  <section class="section" id="result">
+    <div class="wrap" id="resultWrap"></div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="wrap">
+    <p>理论依据:<a href="https://en.wikipedia.org/wiki/Colour_wheel_theory_of_love" target="_blank" rel="noopener">John Alan Lee, The Colours of Love</a>;量表依据:Hendrick &amp; Hendrick, Love Attitudes Scale (Short Form, 1998)。本测试仅供自我探索,不构成心理学诊断。</p>
+  </div>
+</footer>
+
+<script>
+const TYPES = {
+  eros:   { en: "Eros",   jp: "エロス",   cn: "激情型",  kind: "原生", combo: "",            brief: "爱美之爱" },
+  ludus:  { en: "Ludus",  jp: "ルダス",   cn: "游戏型",  kind: "原生", combo: "",            brief: "玩乐之爱" },
+  storge: { en: "Storge", jp: "ストルゲー", cn: "同伴型", kind: "原生", combo: "",            brief: "友谊之爱" },
+  mania:  { en: "Mania",  jp: "マニア",   cn: "痴迷型",  kind: "次生", combo: "激情 + 游戏",  brief: "占有之爱" },
+  pragma: { en: "Pragma", jp: "プラグマ", cn: "现实型",  kind: "次生", combo: "游戏 + 友谊",  brief: "务实之爱" },
+  agape:  { en: "Agape",  jp: "アガペー", cn: "奉献型",  kind: "次生", combo: "激情 + 友谊",  brief: "利他之爱" }
+};
+
+const DESCRIPTIONS = {
+  eros: "你追寻符合心中理想之美的伴侣,始于强烈的瞬间吸引——Lee 称之为\"一种认出与希望的突然感觉\"。爱是炽热而本能的,却不只是性;你重视精神层面的理想美,也具备承担爱之风险的底气。",
+  ludus: "你不轻易坠入爱河,也不愿依赖他人或被过度依恋。爱对你像一场轻松、不受约束的消遣,你未必有固定的理想型,可能同时与多人周旋。Lee 用唐璜与詹姆斯·邦德来形容这类爱者。",
+  storge: "你的爱由友谊缓慢生长而来,是一种陪伴之爱:无固定理想型,经由共同活动自然相识,目标指向婚姻、家庭与子女。它平淡而踏实,Lee 称之为\"没有狂热,也没有愚蠢\"。",
+  mania: "你爱得痴迷而占有,极度需要被爱的确认。Lee 说这种爱\"几乎是一种成瘾\"——情绪极端到自我挫败,难以享受彼此的平等,常常以痛苦的结局收场。它是激情与游戏的混合。",
+  pragma: "你冷静地计算,用条件清单选择伴侣——教育、经济、家庭背景、门当户对。爱是一场经过考量的决定,而非一时冲动。它是游戏心态与友谊之爱的混合。",
+  agape: "你把伴侣的幸福置于自己之上,无条件、利他、耐心、包容,不求回报。爱是给予而非索取。它是激情与友谊之爱的混合。"
+};
+
+const ADVICE = {
+  eros: "优势:浪漫、有魅力、敢于投入。提醒:别让理想的滤镜遮蔽对方真实的样子。",
+  ludus: "优势:轻松、有趣、不给人压力。提醒:若对方认真,请坦诚你的节奏,避免伤害。",
+  storge: "优势:稳定、长情、可托付。提醒:别让关系停滞成习惯,偶尔制造一点新鲜感。",
+  mania: "优势:爱得热烈、极度投入。提醒:留意占有与焦虑,先建立自己的安全感,别让爱变成消耗。",
+  pragma: "优势:理性、现实、易长久。提醒:给感情留一点空间,条件之外也要有心动的感觉。",
+  agape: "优势:温柔、深厚、利他。提醒:也要学会保护自己,爱别人之前先照顾好自己。"
+};
+
+const QUESTIONS = [
+  { t: "eros",   q: "我和伴侣之间有着恰到好处的\"化学吸引力\"。" },
+  { t: "ludus",  q: "我会让伴侣对我的承诺保持一点不确定。" },
+  { t: "storge", q: "我是过了一段时间,才意识到自己早已爱上了对方。" },
+  { t: "pragma", q: "在决定交往前,我会考虑对方将来会成为怎样的人。" },
+  { t: "mania",  q: "当伴侣不关注我时,我整个人都很难受。" },
+  { t: "agape",  q: "我总是尽力帮伴侣度过难关。" },
+  { t: "eros",   q: "我觉得我和伴侣是天生注定的一对。" },
+  { t: "ludus",  q: "伴侣不知道的事,就不会伤害到他/她。" },
+  { t: "storge", q: "爱情其实就是深厚的友谊,而不是某种神秘的情感。" },
+  { t: "pragma", q: "选择伴侣前,我会仔细规划自己的人生。" },
+  { t: "mania",  q: "恋爱时,我很难把注意力放在别的事情上。" },
+  { t: "agape",  q: "我宁愿自己受苦,也不愿伴侣受苦。" },
+  { t: "eros",   q: "我和伴侣真正地互相理解。" },
+  { t: "ludus",  q: "我有时不得不瞒着两个恋人,不让彼此发现对方。" },
+  { t: "storge", q: "我们的爱最美好,因为它从长久的友谊中生长出来。" },
+  { t: "pragma", q: "最好去爱一个背景相似的人。" },
+  { t: "mania",  q: "一旦怀疑伴侣和别人在一起,我就无法安心。" },
+  { t: "agape",  q: "只有把伴侣的幸福放在自己的幸福之前,我才能快乐。" },
+  { t: "eros",   q: "伴侣的外表符合我理想中的美。" },
+  { t: "ludus",  q: "我能很快、很轻松地走出一段感情。" },
+  { t: "storge", q: "我们的友谊随着时间慢慢融成了爱情。" },
+  { t: "pragma", q: "选伴侣时,一个重要考量是他/她是否与我的家庭相称。" },
+  { t: "mania",  q: "如果伴侣一段时间不理我,我有时会做傻事来夺回他/她的注意。" },
+  { t: "agape",  q: "我通常愿意牺牲自己的愿望,去成全伴侣。" }
+];
+
+const ORDER = ["eros", "ludus", "storge", "mania", "pragma", "agape"];
+
+function shuffle(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+const questionsEl = document.getElementById("questions");
+const counterEl = document.getElementById("counter");
+const progressEl = document.getElementById("progress");
+const shuffled = shuffle(QUESTIONS);
+
+shuffled.forEach((item, i) => {
+  const card = document.createElement("div");
+  card.className = "card";
+
+  const top = document.createElement("div");
+  top.className = "q-top";
+  const num = document.createElement("span");
+  num.className = "q-num";
+  num.textContent = String(i + 1).padStart(2, "0");
+  const q = document.createElement("div");
+  q.className = "q-text";
+  q.textContent = item.q;
+  top.appendChild(num);
+  top.appendChild(q);
+
+  const scale = document.createElement("div");
+  scale.className = "scale";
+  for (let v = 1; v <= 5; v++) {
+    const label = document.createElement("label");
+    const input = document.createElement("input");
+    input.type = "radio";
+    input.name = "q" + i;
+    input.value = v;
+    input.dataset.type = item.t;
+    const span = document.createElement("span");
+    span.textContent = v;
+    label.appendChild(input);
+    label.appendChild(span);
+    scale.appendChild(label);
+  }
+
+  card.appendChild(top);
+  card.appendChild(scale);
+  questionsEl.appendChild(card);
+});
+
+function updateProgress() {
+  const answered = questionsEl.querySelectorAll("input[type=radio]:checked").length;
+  const total = QUESTIONS.length;
+  counterEl.textContent = answered + " / " + total;
+  progressEl.style.width = (answered / total * 100) + "%";
+}
+
+questionsEl.addEventListener("change", updateProgress);
+
+document.getElementById("submitBtn").addEventListener("click", () => {
+  const scores = { eros: 0, ludus: 0, storge: 0, pragma: 0, mania: 0, agape: 0 };
+  let answered = 0;
+  const total = QUESTIONS.length;
+
+  questionsEl.querySelectorAll("input[type=radio]:checked").forEach(inp => {
+    scores[inp.dataset.type] += parseInt(inp.value, 10);
+    answered++;
+  });
+
+  const err = document.getElementById("err");
+  if (answered < total) {
+    err.textContent = "还有 " + (total - answered) + " 题没答完,请全部作答后再看结果。";
+    return;
+  }
+  err.textContent = "";
+
+  const maxScore = Math.max(...Object.values(scores));
+  const top = Object.keys(scores).filter(k => scores[k] === maxScore);
+
+  const wrap = document.getElementById("resultWrap");
+  wrap.innerHTML = "";
+
+  const panel = document.createElement("div");
+  panel.className = "result-panel";
+
+  const kicker = document.createElement("div");
+  kicker.className = "kicker";
+  kicker.textContent = "Your profile";
+  panel.appendChild(kicker);
+
+  const type = document.createElement("div");
+  type.className = "result-type";
+  type.textContent = "你的主导恋爱态度是";
+  const hl = document.createElement("span");
+  hl.className = "hl";
+  hl.textContent = top.map(k => TYPES[k].cn).join("、");
+  type.appendChild(document.createTextNode(" "));
+  type.appendChild(hl);
+  type.appendChild(document.createTextNode("。"));
+  panel.appendChild(type);
+
+  top.forEach(k => {
+    const desc = document.createElement("div");
+    desc.className = "result-desc";
+    const tag = document.createElement("span");
+    tag.className = "tag";
+    tag.textContent = TYPES[k].kind + "型";
+    const text = document.createElement("span");
+    text.textContent = TYPES[k].cn + "(" + TYPES[k].brief + ")—" + DESCRIPTIONS[k];
+    desc.appendChild(tag);
+    desc.appendChild(text);
+    panel.appendChild(desc);
+
+    const adv = document.createElement("div");
+    adv.className = "advice";
+    adv.innerHTML = "<b>给" + TYPES[k].cn + "的你</b>&nbsp;&nbsp;" + ADVICE[k];
+    panel.appendChild(adv);
+  });
+
+  wrap.appendChild(panel);
+
+  const chartHead = document.createElement("div");
+  chartHead.className = "chart-head";
+  chartHead.textContent = "六种恋爱态度剖面";
+  wrap.appendChild(chartHead);
+
+  const chartSub = document.createElement("div");
+  chartSub.className = "chart-sub";
+  chartSub.textContent = "每维度 4 题,得分范围 4–20。分数越高,该态度越强烈。多数人不止一种。";
+  wrap.appendChild(chartSub);
+
+  const primaries = ["eros", "ludus", "storge"];
+  const secondaries = ["mania", "pragma", "agape"];
+
+  function renderGroup(label, keys) {
+    const gl = document.createElement("div");
+    gl.className = "group-label";
+    gl.textContent = label;
+    wrap.appendChild(gl);
+
+    keys.forEach(k => {
+      const row = document.createElement("div");
+      row.className = "type-bar";
+
+      const name = document.createElement("div");
+      name.className = "type-name";
+      const b = document.createElement("b");
+      b.textContent = TYPES[k].cn;
+      const combo = document.createElement("span");
+      combo.className = "combo";
+      combo.textContent = TYPES[k].combo ? TYPES[k].combo : TYPES[k].brief + " · " + TYPES[k].en;
+      name.appendChild(b);
+      name.appendChild(combo);
+
+      const track = document.createElement("div");
+      track.className = "bar-track";
+      const fill = document.createElement("div");
+      fill.className = "bar-fill" + (top.includes(k) ? "" : " dim");
+      track.appendChild(fill);
+
+      const score = document.createElement("div");
+      score.className = "bar-score";
+      score.textContent = scores[k] + " / 20";
+
+      row.appendChild(name);
+      row.appendChild(track);
+      row.appendChild(score);
+      wrap.appendChild(row);
+
+      setTimeout(() => { fill.style.width = (scores[k] / 20 * 100) + "%"; }, 120);
+    });
+  }
+
+  renderGroup("原生型", primaries);
+  renderGroup("次生型", secondaries);
+
+  const note = document.createElement("div");
+  note.className = "note";
+  const h3 = document.createElement("h3");
+  h3.textContent = "色彩的轮子";
+  const p1 = document.createElement("p");
+  p1.textContent = "Lee 把三种原生型(激情、游戏、友谊)比作三原色;次生型是它们的混合——痴迷型 = 激情 + 游戏,现实型 = 游戏 + 友谊,奉献型 = 激情 + 友谊。";
+  const p2 = document.createElement("p");
+  p2.textContent = "因此你不是单一类型,而是在六个维度上各有分量。若两个高分维度恰好构成某一次生型,你身上很可能同时带着两者的影子。";
+  note.appendChild(h3);
+  note.appendChild(p1);
+  note.appendChild(p2);
+  wrap.appendChild(note);
+
+  const result = document.getElementById("result");
+  result.style.display = "block";
+  result.scrollIntoView({ behavior: "smooth" });
+});
+</script>
+</body>
+</html>
